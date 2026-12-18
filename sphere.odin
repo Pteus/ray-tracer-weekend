@@ -12,7 +12,7 @@ Sphere :: struct {
 //   discriminant <  0 : no real solutions, the ray misses the sphere
 //   discriminant == 0 : one solution (double root), the ray grazes the sphere at a single point
 //   discriminant >  0 : two solutions, the ray passes through, entering at one point and exiting at another
-hit_sphere :: proc(s: Sphere, r: Ray, t_min, t_max: f64) -> (rec: HitRecord, ok: bool) {
+hit_sphere :: proc(s: Sphere, r: Ray, ray_t: Interval) -> (rec: HitRecord, ok: bool) {
 	oc := s.center - r.origin
 	a := linalg.length2(r.direction)
 	h := linalg.dot(r.direction, oc)
@@ -25,9 +25,9 @@ hit_sphere :: proc(s: Sphere, r: Ray, t_min, t_max: f64) -> (rec: HitRecord, ok:
 
 	// Find the nearest root that lies in the acceptable range.
 	root := (h - sqrtd) / a
-	if root <= t_min || t_max <= root {
+	if !interval_surrounds(ray_t, root) {
 		root = (h + sqrtd) / a
-		if root <= t_min || t_max <= root {
+		if !interval_surrounds(ray_t, root) {
 			return
 		}
 	}

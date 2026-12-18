@@ -25,10 +25,10 @@ HittableObject :: union {
 }
 
 // Replaces the virtual `hit` call.
-hit_object :: proc(obj: HittableObject, r: Ray, t_min, t_max: f64) -> (HitRecord, bool) {
+hit_object :: proc(obj: HittableObject, r: Ray, ray_t: Interval) -> (HitRecord, bool) {
 	switch o in obj {
 	case Sphere:
-		return hit_sphere(o, r, t_min, t_max)
+		return hit_sphere(o, r, ray_t)
 	}
 
 	return {}, false
@@ -38,15 +38,15 @@ hit_object :: proc(obj: HittableObject, r: Ray, t_min, t_max: f64) -> (HitRecord
 hit_world :: proc(
 	objects: []HittableObject,
 	r: Ray,
-	t_min, t_max: f64,
+	ray_t: Interval,
 ) -> (
 	rec: HitRecord,
 	hit_anything: bool,
 ) {
-	closest_so_far := t_max
+	closest_so_far := ray_t.max
 
 	for obj in objects {
-		if temp_rec, ok := hit_object(obj, r, t_min, closest_so_far); ok {
+		if temp_rec, ok := hit_object(obj, r, Interval{ray_t.min, closest_so_far}); ok {
 			hit_anything = true
 			closest_so_far = temp_rec.t
 			rec = temp_rec

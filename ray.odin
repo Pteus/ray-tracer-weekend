@@ -13,7 +13,7 @@ ray_at :: proc(r: Ray, t: f64) -> Point3 {
 }
 
 ray_color :: proc(r: Ray, world: []HittableObject) -> Color {
-	if rec, hit := hit_world(world, r, 0, math.INF_F64); hit {
+	if rec, hit := hit_world(world, r, Interval{0, math.INF_F64}); hit {
 		return Color(0.5 * (rec.normal + 1))
 	}
 
