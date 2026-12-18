@@ -17,6 +17,12 @@ main :: proc() {
 	image_height := i32(image_width / aspect_ratio)
 	image_height = (image_height < 1) ? 1 : image_height
 
+	// World
+	world: [dynamic]HittableObject
+	defer delete(world)
+	append(&world, Sphere{center = {0, 0, -1}, radius = 0.5})
+	append(&world, Sphere{center = {0, -100.5, -1}, radius = 100})
+
 	// Camera
 	focal_length :: 1.0
 	viewport_height :: 2.0
@@ -55,7 +61,7 @@ main :: proc() {
 				direction = ray_direction,
 			}
 
-			pixel_color := ray_color(ray)
+			pixel_color := ray_color(ray, world[:])
 			write_color(&sb, pixel_color)
 		}
 	}

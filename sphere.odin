@@ -1,22 +1,42 @@
 package main
 
+import "core:math"
 import "core:math/linalg"
 
+Sphere :: struct {
+	center: Point3,
+	radius: f64,
+}
 
 // Solves the ray-sphere intersection quadratic and checks the discriminant:
 //   discriminant <  0 : no real solutions, the ray misses the sphere
 //   discriminant == 0 : one solution (double root), the ray grazes the sphere at a single point
 //   discriminant >  0 : two solutions, the ray passes through, entering at one point and exiting at another
-hit_sphere :: proc(center: Point3, radius: f64, r: Ray) -> f64 {
-	oc := center - r.origin
+hit_sphere :: proc(s: Sphere, r: Ray, t_min, t_max: f64) -> (rec: HitRecord, ok: bool) {
+	oc := s.center - r.origin
 	a := linalg.length2(r.direction)
 	h := linalg.dot(r.direction, oc)
-	c := linalg.length2(oc) - radius * radius
-	discriminant := h * h - a * c
+	c := linalg.length2(oc) - s.radius * s.radius
 
-	if discriminant < 0 {
-		return -1.0
-	} else {
-		return (h - linalg.sqrt(discriminant)) / a
+	discriminant := h * h - a * c
+	if discriminant < 0 do return
+
+	sqrtd := math.sqrt(discriminant)
+
+	// Find the nearest root that lies in the acceptable range.
+	root := (h - sqrtd) / a
+	if root <= t_min || t_max <= root {
+		root = (h + sqrtd) / a
+		if root <= t_min || t_max <= root {
+			return
+		}
 	}
+
+	rec.t = root
+	rec.p = ray_at(r, rec.t)
+	outward_normal := (rec.p - s.center) / s.radius
+	set_face_normal(&rec, r, outward_normal)
+
+	return rec, true
+
 }
