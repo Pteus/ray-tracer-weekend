@@ -45,6 +45,10 @@ vec3_is_near_zero :: proc(v: Vec3) -> bool {
 	return math.abs(v.x) < s && math.abs(v.y) < s && math.abs(v.z) < s
 }
 
+vec3_reflect :: proc(v, n: Vec3) -> Vec3 {
+	return v - 2 * linalg.dot(v, n) * n
+}
+
 random_f64 :: proc() -> f64 {
 	return rand.float64()
 }

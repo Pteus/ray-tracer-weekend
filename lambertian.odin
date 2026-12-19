@@ -4,7 +4,6 @@ Lambertian :: struct {
 	albedo: Color,
 }
 
-
 lambertian_scatter :: proc(
 	l: Lambertian,
 	r: Ray,

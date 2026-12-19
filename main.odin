@@ -6,8 +6,26 @@ main :: proc() {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
-	append(&world, Sphere{center = {0, 0, -1}, radius = 0.5})
-	append(&world, Sphere{center = {0, -100.5, -1}, radius = 100})
+	material_ground := Lambertian {
+		albedo = Color{0.8, 0.8, 0.0},
+	}
+
+	material_center := Lambertian {
+		albedo = Color{0.1, 0.2, 0.5},
+	}
+
+	material_left := Metal {
+		albedo = Color{0.8, 0.8, 0.8},
+	}
+
+	material_right := Metal {
+		albedo = Color{0.8, 0.6, 0.2},
+	}
+
+	append(&world, Sphere{center = {0, -100.5, -1}, radius = 100, mat = material_ground})
+	append(&world, Sphere{center = {0, 0, -1.2}, radius = 0.5, mat = material_center})
+	append(&world, Sphere{center = {-1, 0, -1}, radius = 0.5, mat = material_left})
+	append(&world, Sphere{center = {1, 0, -1}, radius = 0.5, mat = material_right})
 
 
 	cam := Camera {

@@ -20,12 +20,10 @@ ray_color :: proc(r: Ray, depth: i32, world: []HittableObject) -> Color {
 	}
 
 	if rec, hit := hit_world(world, r, Interval{0.001, math.INF_F64}); hit {
-		direction := rec.normal + vec3_random_unit_vector()
-		r := Ray {
-			origin    = rec.p,
-			direction = direction,
+		if attenuation, scattered, ok := material_scatter(rec.mat, r, rec); ok {
+			return attenuation * ray_color(scattered, depth - 1, world)
 		}
-		return 0.5 * ray_color(r, depth - 1, world)
+		return Color{0, 0, 0}
 	}
 
 	unit_direction := linalg.normalize(r.direction)
