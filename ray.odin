@@ -1,5 +1,8 @@
 package main
 
+import "core:math"
+import "core:math/linalg"
+
 
 Ray :: struct {
 	origin:    Vec3,
@@ -8,4 +11,19 @@ Ray :: struct {
 
 ray_at :: proc(r: Ray, t: f64) -> Point3 {
 	return r.origin + t * r.direction
+}
+
+ray_color :: proc(r: Ray, world: []HittableObject) -> Color {
+	if rec, hit := hit_world(world, r, Interval{0, math.INF_F64}); hit {
+		direction := vec3_random_on_hemisphere(rec.normal)
+		r := Ray {
+			origin    = rec.p,
+			direction = direction,
+		}
+		return 0.5 * ray_color(r, world)
+	}
+
+	unit_direction := linalg.normalize(r.direction)
+	a := 0.5 * (unit_direction.y + 1)
+	return (1.0 - a) * Color{1, 1, 1} + a * Color{0.5, 0.7, 1.0}
 }

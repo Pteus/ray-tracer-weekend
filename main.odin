@@ -1,8 +1,5 @@
 package main
 
-Vec3 :: [3]f64 // component-wise +, -, *, / work out of the box
-Color :: distinct Vec3
-Point3 :: Vec3
 
 main :: proc() {
 	// World
