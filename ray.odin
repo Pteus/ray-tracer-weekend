@@ -13,14 +13,19 @@ ray_at :: proc(r: Ray, t: f64) -> Point3 {
 	return r.origin + t * r.direction
 }
 
-ray_color :: proc(r: Ray, world: []HittableObject) -> Color {
-	if rec, hit := hit_world(world, r, Interval{0, math.INF_F64}); hit {
+ray_color :: proc(r: Ray, depth: i32, world: []HittableObject) -> Color {
+	// If we've exceeded the ray bounce limit, no more light is gathered.
+	if depth <= 0 {
+		return Color{0, 0, 0}
+	}
+
+	if rec, hit := hit_world(world, r, Interval{0.001, math.INF_F64}); hit {
 		direction := vec3_random_on_hemisphere(rec.normal)
 		r := Ray {
 			origin    = rec.p,
 			direction = direction,
 		}
-		return 0.5 * ray_color(r, world)
+		return 0.5 * ray_color(r, depth - 1, world)
 	}
 
 	unit_direction := linalg.normalize(r.direction)

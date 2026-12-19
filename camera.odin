@@ -17,6 +17,7 @@ Camera :: struct {
 	pixel_delta_v:       Vec3, // Offset to pixel below
 	samples_per_pixel:   i32, // Count of random samples for each pixel
 	pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
+	max_depth:           i32, // Maximum number of ray bounces into scene
 }
 
 camera_render :: proc(cam: ^Camera, world: []HittableObject) {
@@ -35,7 +36,7 @@ camera_render :: proc(cam: ^Camera, world: []HittableObject) {
 			pixel_color := Color{0, 0, 0}
 			for _ in 0 ..< cam.samples_per_pixel {
 				r := camera_get_ray(cam^, w, h)
-				pixel_color += ray_color(r, world)
+				pixel_color += ray_color(r, cam.max_depth, world)
 			}
 			write_color(&sb, cam.pixel_samples_scale * pixel_color)
 
