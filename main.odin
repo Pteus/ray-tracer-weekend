@@ -16,10 +16,12 @@ main :: proc() {
 
 	material_left := Metal {
 		albedo = Color{0.8, 0.8, 0.8},
+		fuzz   = 0.3,
 	}
 
 	material_right := Metal {
 		albedo = Color{0.8, 0.6, 0.2},
+		fuzz   = 1,
 	}
 
 	append(&world, Sphere{center = {0, -100.5, -1}, radius = 100, mat = material_ground})
