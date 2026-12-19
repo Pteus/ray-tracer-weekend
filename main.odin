@@ -14,9 +14,8 @@ main :: proc() {
 		albedo = Color{0.1, 0.2, 0.5},
 	}
 
-	material_left := Metal {
-		albedo = Color{0.8, 0.8, 0.8},
-		fuzz   = 0.3,
+	material_left := Dielectric {
+		refaction_index = 1.50,
 	}
 
 	material_right := Metal {

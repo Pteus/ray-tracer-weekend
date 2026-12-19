@@ -2,15 +2,14 @@ package main
 
 import "core:math/linalg"
 
-
+// Everything the renderer needs to know about the closest ray-object hit.
 HitRecord :: struct {
-	p:          Point3,
-	normal:     Vec3,
-	mat:        Material,
-	t:          f64,
-	front_face: bool,
+	p:          Point3, // the point in space where the ray hit the surface
+	normal:     Vec3, // surface normal at the hit, always facing against the ray (unit length)
+	mat:        Material, // material of the object that was hit, used to scatter the ray
+	t:          f64, // distance along the ray to the hit: p = origin + t * dir
+	front_face: bool, // true if the ray hit from outside, false if it hit from inside
 }
-
 // Sets the hit record normal vector.
 // NOTE: outward_normal is assumed to have unit length.
 set_face_normal :: proc(rec: ^HitRecord, r: Ray, outward_normal: Vec3) {

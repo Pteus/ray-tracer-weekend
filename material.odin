@@ -3,6 +3,7 @@ package main
 Material :: union #no_nil {
 	Lambertian,
 	Metal,
+	Dielectric,
 }
 
 // Replaces the virtual `scatter`. Instead of the bool + two output references,
@@ -22,6 +23,9 @@ material_scatter :: proc(
 
 	case Metal:
 		return metal_scatter(m, r_in, rec)
+
+	case Dielectric:
+		return dielectric_scatter(m, r_in, rec)
 	}
 
 	return {}, {}, false
