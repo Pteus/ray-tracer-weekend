@@ -20,7 +20,7 @@ ray_color :: proc(r: Ray, depth: i32, world: []HittableObject) -> Color {
 	}
 
 	if rec, hit := hit_world(world, r, Interval{0.001, math.INF_F64}); hit {
-		direction := vec3_random_on_hemisphere(rec.normal)
+		direction := rec.normal + vec3_random_unit_vector()
 		r := Ray {
 			origin    = rec.p,
 			direction = direction,
