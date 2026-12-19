@@ -6,6 +6,7 @@ import "core:math/linalg"
 Sphere :: struct {
 	center: Point3,
 	radius: f64,
+	mat:    Material,
 }
 
 // Solves the ray-sphere intersection quadratic and checks the discriminant:
@@ -36,6 +37,7 @@ hit_sphere :: proc(s: Sphere, r: Ray, ray_t: Interval) -> (rec: HitRecord, ok: b
 	rec.p = ray_at(r, rec.t)
 	outward_normal := (rec.p - s.center) / s.radius
 	set_face_normal(&rec, r, outward_normal)
+	rec.mat = s.mat
 
 	return rec, true
 

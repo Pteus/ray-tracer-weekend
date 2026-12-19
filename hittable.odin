@@ -6,6 +6,7 @@ import "core:math/linalg"
 HitRecord :: struct {
 	p:          Point3,
 	normal:     Vec3,
+	mat:        Material,
 	t:          f64,
 	front_face: bool,
 }

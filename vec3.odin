@@ -1,5 +1,6 @@
 package main
 
+import "core:math"
 import "core:math/linalg"
 import "core:math/rand"
 
@@ -38,6 +39,11 @@ vec3_random_on_hemisphere :: proc(normal: Vec3) -> Vec3 {
 	return -on_unit_sphere
 }
 
+
+vec3_is_near_zero :: proc(v: Vec3) -> bool {
+	s :: 1e-8
+	return math.abs(v.x) < s && math.abs(v.y) < s && math.abs(v.z) < s
+}
 
 random_f64 :: proc() -> f64 {
 	return rand.float64()
