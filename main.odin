@@ -15,7 +15,11 @@ main :: proc() {
 	}
 
 	material_left := Dielectric {
-		refaction_index = 1.0 / 1.33,
+		refaction_index = 1.5,
+	}
+
+	material_bubble := Dielectric {
+		refaction_index = 1.0 / 1.5,
 	}
 
 	material_right := Metal {
@@ -26,6 +30,7 @@ main :: proc() {
 	append(&world, Sphere{center = {0, -100.5, -1}, radius = 100, mat = material_ground})
 	append(&world, Sphere{center = {0, 0, -1.2}, radius = 0.5, mat = material_center})
 	append(&world, Sphere{center = {-1, 0, -1}, radius = 0.5, mat = material_left})
+	append(&world, Sphere{center = {-1, 0, -1}, radius = 0.4, mat = material_bubble})
 	append(&world, Sphere{center = {1, 0, -1}, radius = 0.5, mat = material_right})
 
 
