@@ -2,7 +2,6 @@ package main
 
 import "core:fmt"
 import "core:math"
-import "core:math/linalg"
 import "core:math/rand"
 import "core:os"
 import "core:strings"
@@ -18,6 +17,7 @@ Camera :: struct {
 	samples_per_pixel:   i32, // Count of random samples for each pixel
 	pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
 	max_depth:           i32, // Maximum number of ray bounces into scene
+	vfov:                f64, // Vertical view angle (field of view)
 }
 
 camera_render :: proc(cam: ^Camera, world: []HittableObject) {
@@ -56,7 +56,9 @@ camera_initialize :: proc(cam: ^Camera) {
 
 	// Determine viewport dimensions.
 	focal_length :: 1.0
-	viewport_height :: 2.0
+	theta := math.to_radians(cam.vfov)
+	h := math.tan(theta / 2)
+	viewport_height := 2.0 * h * focal_length
 	viewport_width := viewport_height * (f64(cam.image_width) / f64(cam.image_height))
 
 	// Calculate the vectors across the horizontal and down the vertical viewport edges.
