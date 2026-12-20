@@ -1,7 +1,9 @@
 package main
 
+import "core:c"
 import "core:fmt"
 import "core:math"
+import "core:math/linalg"
 import "core:math/rand"
 import "core:os"
 import "core:strings"
@@ -18,6 +20,10 @@ Camera :: struct {
 	pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
 	max_depth:           i32, // Maximum number of ray bounces into scene
 	vfov:                f64, // Vertical view angle (field of view)
+	look_from:           Point3, // Point camera is looking from
+	look_at:             Point3, // Point camera is looking at
+	v_up:                Vec3, // Camera-relative "up" direction
+	u, v, w:             Vec3, // Camera frame basis vectors
 }
 
 camera_render :: proc(cam: ^Camera, world: []HittableObject) {
@@ -52,18 +58,23 @@ camera_initialize :: proc(cam: ^Camera) {
 	cam.image_height = i32(f64(cam.image_width) / cam.aspect_ratio)
 	cam.image_height = (cam.image_height < 1) ? 1 : cam.image_height
 	cam.pixel_samples_scale = f64(1.0) / f64(cam.samples_per_pixel)
-	cam.center = Point3{0, 0, 0}
+	cam.center = cam.look_from
 
 	// Determine viewport dimensions.
-	focal_length :: 1.0
+	focal_length := linalg.length(cam.look_from - cam.look_at)
 	theta := math.to_radians(cam.vfov)
 	h := math.tan(theta / 2)
 	viewport_height := 2.0 * h * focal_length
 	viewport_width := viewport_height * (f64(cam.image_width) / f64(cam.image_height))
 
+	// Calculate the u,v,w unit basis vectors for the camera coordinate frame.
+	cam.w = linalg.normalize(cam.look_from - cam.look_at)
+	cam.u = linalg.normalize(linalg.cross(cam.v_up, cam.w))
+	cam.v = linalg.cross(cam.w, cam.u)
+
 	// Calculate the vectors across the horizontal and down the vertical viewport edges.
-	viewport_u := Vec3{viewport_width, 0, 0}
-	viewport_v := Vec3{0, -viewport_height, 0}
+	viewport_u := viewport_width * cam.u // Vector across viewport horizontal edge
+	viewport_v := viewport_height * -cam.v // Vector down viewport vertical edge
 
 	// Calculate the horizontal and vertical delta vectors from pixel to pixel.
 	cam.pixel_delta_u = viewport_u / f64(cam.image_width)
@@ -71,10 +82,9 @@ camera_initialize :: proc(cam: ^Camera) {
 
 	// Calculate the location of the upper left pixel.
 	// corner = center + (go left) + (go up)
-	viewport_upper_left := cam.center - Vec3{0, 0, focal_length} - viewport_u / 2 - viewport_v / 2
+	viewport_upper_left := cam.center - (focal_length * cam.w) - viewport_u / 2 - viewport_v / 2
 	// viewport_upper_left is the top left corner of the first pixel, we need to nudge our position to the middle of the pixel
 	cam.pixel00_loc = viewport_upper_left + 0.5 * (cam.pixel_delta_u + cam.pixel_delta_v)
-
 }
 
 // Construct a camera ray originating from the origin and directed at randomly sampled
