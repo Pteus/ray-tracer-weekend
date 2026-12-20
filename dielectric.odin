@@ -16,6 +16,7 @@ dielectric_scatter :: proc(
 	scattered: Ray,
 	ok: bool,
 ) {
+	// refraction_index
 	ri := rec.front_face ? (1.0 / d.refaction_index) : d.refaction_index
 	unit_direction := linalg.normalize(r.direction)
 	// refacted := vec3_refract(unit_direction, rec.normal, ri)
@@ -25,7 +26,7 @@ dielectric_scatter :: proc(
 	cannot_refact := ri * sin_theta > 1.0
 	direction: Vec3
 
-	if cannot_refact {
+	if cannot_refact || dielectric_reflectance(cos_theta, ri) > random_f64() {
 		direction = vec3_reflect(unit_direction, rec.normal)
 	} else {
 		direction = vec3_refract(unit_direction, rec.normal, ri)
@@ -38,4 +39,12 @@ dielectric_scatter :: proc(
 	}
 
 	return attenuation, scattered, true
+}
+
+dielectric_reflectance :: proc(cosine, refraction_index: f64) -> f64 {
+	// Use Schlick's approximation for reflectance.
+	r0 := (1 - refraction_index) / (1 + refraction_index)
+	r0 = r0 * r0
+
+	return r0 + (1 - r0) * math.pow((1 - cosine), 5)
 }
