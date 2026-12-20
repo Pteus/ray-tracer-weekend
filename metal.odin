@@ -1,6 +1,7 @@
 package main
 
 import "core:math/linalg"
+
 Metal :: struct {
 	albedo: Color,
 	fuzz:   f64,

@@ -15,7 +15,7 @@ main :: proc() {
 	}
 
 	material_left := Dielectric {
-		refaction_index = 1.50,
+		refaction_index = 1.0 / 1.33,
 	}
 
 	material_right := Metal {
