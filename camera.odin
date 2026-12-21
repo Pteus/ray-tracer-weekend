@@ -10,15 +10,15 @@ import "core:strings"
 
 Camera :: struct {
 	aspect_ratio:        f64, // Ratio of image width over height
-	image_width:         i32, // Rendered image width in pixel count
-	image_height:        i32, // Rendered image height
+	image_width:         int, // Rendered image width in pixel count
+	image_height:        int, // Rendered image height
 	center:              Point3, // Camera center
 	pixel00_loc:         Point3, // Location of pixel 0,0
 	pixel_delta_u:       Vec3, // Offset to pixel to the right
 	pixel_delta_v:       Vec3, // Offset to pixel below
-	samples_per_pixel:   i32, // Count of random samples for each pixel
+	samples_per_pixel:   int, // Count of random samples for each pixel
 	pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
-	max_depth:           i32, // Maximum number of ray bounces into scene
+	max_depth:           int, // Maximum number of ray bounces into scene
 	vfov:                f64, // Vertical view angle (field of view)
 	look_from:           Point3, // Point camera is looking from
 	look_at:             Point3, // Point camera is looking at
@@ -59,7 +59,7 @@ camera_render :: proc(cam: ^Camera, world: []HittableObject) {
 
 @(private = "file")
 camera_initialize :: proc(cam: ^Camera) {
-	cam.image_height = i32(f64(cam.image_width) / cam.aspect_ratio)
+	cam.image_height = int(f64(cam.image_width) / cam.aspect_ratio)
 	cam.image_height = (cam.image_height < 1) ? 1 : cam.image_height
 	cam.pixel_samples_scale = f64(1.0) / f64(cam.samples_per_pixel)
 	cam.center = cam.look_from
@@ -97,7 +97,7 @@ camera_initialize :: proc(cam: ^Camera) {
 
 // Construct a camera ray originating from the origin and directed at randomly sampled
 // point around the pixel location w, h.
-camera_get_ray :: proc(cam: Camera, w, h: i32) -> Ray {
+camera_get_ray :: proc(cam: Camera, w, h: int) -> Ray {
 	offset := Vec3{rand.float64() - 0.5, rand.float64() - 0.5, 0}
 	pixel_sample :=
 		cam.pixel00_loc +

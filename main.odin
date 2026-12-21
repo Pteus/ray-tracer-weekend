@@ -64,7 +64,7 @@ main :: proc() {
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
-		samples_per_pixel = 100,
+		samples_per_pixel = 10,
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {13, 2, 3},

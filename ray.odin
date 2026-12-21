@@ -14,7 +14,7 @@ ray_at :: proc(r: Ray, t: f64) -> Point3 {
 	return r.origin + t * r.direction
 }
 
-ray_color :: proc(r: Ray, depth: i32, world: []HittableObject) -> Color {
+ray_color :: proc(r: Ray, depth: int, world: []HittableObject) -> Color {
 	// If we've exceeded the ray bounce limit, no more light is gathered.
 	if depth <= 0 {
 		return Color{0, 0, 0}

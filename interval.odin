@@ -27,3 +27,9 @@ interval_clamp :: proc(i: Interval, x: f64) -> f64 {
 
 	return x
 }
+
+interval_expand :: proc(i: Interval, delta: f64) -> Interval {
+	padding := delta / 2
+
+	return {min = i.min - padding, max = i.max + padding}
+}

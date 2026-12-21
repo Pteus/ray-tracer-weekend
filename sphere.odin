@@ -7,6 +7,7 @@ Sphere :: struct {
 	center: Ray,
 	radius: f64,
 	mat:    Material,
+	bbox:   AABB,
 }
 
 
@@ -17,19 +18,28 @@ sphere_make :: proc {
 
 // Stationary sphere
 sphere_make_static :: proc(static_center: Point3, radius: f64, mat: Material) -> Sphere {
+	rvec := Vec3{radius, radius, radius}
+	box := aabb_make(static_center - rvec, static_center + rvec)
+
 	return Sphere {
 		center = Ray{origin = static_center, direction = {0, 0, 0}},
 		radius = max(0, radius),
 		mat = mat,
+		bbox = box,
 	}
 }
 
 // Moving sphere
 sphere_make_moving :: proc(center1, center2: Point3, radius: f64, mat: Material) -> Sphere {
+	rvec := Vec3{radius, radius, radius}
+	box1 := aabb_from_points(center1 - rvec, center1 + rvec)
+	box2 := aabb_from_points(center2 - rvec, center2 + rvec)
+
 	return Sphere {
 		center = Ray{origin = center1, direction = center2 - center1},
 		radius = max(0, radius),
 		mat = mat,
+		bbox = aabb_make(box1, box2),
 	}
 }
 // Solves the ray-sphere intersection quadratic and checks the discriminant:
