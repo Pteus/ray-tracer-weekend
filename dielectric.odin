@@ -4,7 +4,7 @@ import "core:math"
 import "core:math/linalg"
 
 Dielectric :: struct {
-	refaction_index: f64, // Refractive index in vacuum or air, or the ratio of the material's refractive index over the refractive index of the enclosing media
+	refraction_index: f64, // Refractive index in vacuum or air, or the ratio of the material's refractive index over the refractive index of the enclosing media
 }
 
 dielectric_scatter :: proc(
@@ -17,7 +17,7 @@ dielectric_scatter :: proc(
 	ok: bool,
 ) {
 	// refraction_index
-	ri := rec.front_face ? (1.0 / d.refaction_index) : d.refaction_index
+	ri := rec.front_face ? (1.0 / d.refraction_index) : d.refraction_index
 	unit_direction := linalg.normalize(r.direction)
 	// refacted := vec3_refract(unit_direction, rec.normal, ri)
 	cos_theta := min(linalg.dot(-unit_direction, rec.normal), 1.0)
