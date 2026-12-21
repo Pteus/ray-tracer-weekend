@@ -1,11 +1,14 @@
-NAME  := raytracer
-FLAGS := -out:$(NAME)
+NAME   := raytracer
+FLAGS  := -out:$(NAME)
+OUTDIR := generated
+IMAGE  := $(OUTDIR)/image.ppm
 
-.PHONY: all debug release run clean
+.PHONY: all debug release run run-debug clean
 
 all: release
 
 # Debug: no optimization, debug symbols, bounds checks on
+# (also enables the tracking allocator, since it's wrapped in `when ODIN_DEBUG`)
 debug:
 	odin build . $(FLAGS) -debug -o:none
 
@@ -13,9 +16,17 @@ debug:
 release:
 	odin build . $(FLAGS) -o:speed -microarch:native
 
-# Build release, then render to image.ppm
-run: release
-	./$(NAME) > image.ppm
+# The image folder is created on demand
+$(OUTDIR):
+	mkdir -p $(OUTDIR)
+
+# Build release, then render to generated/image.ppm
+run: release | $(OUTDIR)
+	./$(NAME) > $(IMAGE)
+
+# Build debug, then render (slow, use small settings)
+run-debug: debug | $(OUTDIR)
+	./$(NAME) > $(IMAGE)
 
 clean:
-	rm -f $(NAME) image.ppm
+	rm -rf $(NAME) $(OUTDIR)
