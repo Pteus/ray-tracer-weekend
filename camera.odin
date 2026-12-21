@@ -106,8 +106,9 @@ camera_get_ray :: proc(cam: Camera, w, h: i32) -> Ray {
 
 	ray_origin := (cam.defocus_angle <= 0) ? cam.center : camera_defocus_disk_sample(cam)
 	ray_direction := pixel_sample - ray_origin
+	ray_time := random_f64()
 
-	return Ray{origin = ray_origin, direction = ray_direction}
+	return Ray{origin = ray_origin, direction = ray_direction, time = ray_time}
 }
 
 

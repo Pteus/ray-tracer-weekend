@@ -23,6 +23,7 @@ metal_scatter :: proc(
 	scattered = Ray {
 		origin    = rec.p,
 		direction = reflected,
+		time      = r.time,
 	}
 	attenuation = m.albedo
 	return attenuation, scattered, linalg.dot(scattered.direction, rec.normal) > 0

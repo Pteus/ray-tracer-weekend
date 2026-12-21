@@ -28,7 +28,7 @@ HittableObject :: union {
 hit_object :: proc(obj: HittableObject, r: Ray, ray_t: Interval) -> (HitRecord, bool) {
 	switch o in obj {
 	case Sphere:
-		return hit_sphere(o, r, ray_t)
+		return sphere_hit(o, r, ray_t)
 	}
 
 	return {}, false

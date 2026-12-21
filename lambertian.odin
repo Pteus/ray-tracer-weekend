@@ -23,6 +23,7 @@ lambertian_scatter :: proc(
 	scattered = Ray {
 		origin    = rec.p,
 		direction = scatter_direction,
+		time      = r.time,
 	}
 	attenuation = l.albedo
 	return attenuation, scattered, true

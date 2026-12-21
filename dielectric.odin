@@ -36,6 +36,7 @@ dielectric_scatter :: proc(
 	scattered = Ray {
 		origin    = rec.p,
 		direction = direction,
+		time      = r.time,
 	}
 
 	return attenuation, scattered, true
