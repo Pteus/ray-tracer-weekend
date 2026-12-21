@@ -20,7 +20,7 @@ ray_color :: proc(r: Ray, depth: int, world: []HittableObject) -> Color {
 		return Color{0, 0, 0}
 	}
 
-	if rec, hit := hit_world(world, r, Interval{0.001, math.INF_F64}); hit {
+	if rec, hit := world_hit(world, r, Interval{0.001, math.INF_F64}); hit {
 		if attenuation, scattered, ok := material_scatter(rec.mat, r, rec); ok {
 			return attenuation * ray_color(scattered, depth - 1, world)
 		}
