@@ -24,6 +24,10 @@ Camera :: struct {
 	look_at:             Point3, // Point camera is looking at
 	v_up:                Vec3, // Camera-relative "up" direction
 	u, v, w:             Vec3, // Camera frame basis vectors
+	defocus_angle:       f64, // Variation angle of rays through each pixel
+	focus_dist:          f64, // Distance from camera lookfrom point to plane of perfect focus
+	defocus_disk_u:      Vec3, // Defocus disk horizontal radius
+	defocus_disk_v:      Vec3, // Defocus disk vertical radius
 }
 
 camera_render :: proc(cam: ^Camera, world: []HittableObject) {
@@ -61,10 +65,9 @@ camera_initialize :: proc(cam: ^Camera) {
 	cam.center = cam.look_from
 
 	// Determine viewport dimensions.
-	focal_length := linalg.length(cam.look_from - cam.look_at)
 	theta := math.to_radians(cam.vfov)
 	h := math.tan(theta / 2)
-	viewport_height := 2.0 * h * focal_length
+	viewport_height := 2.0 * h * cam.focus_dist
 	viewport_width := viewport_height * (f64(cam.image_width) / f64(cam.image_height))
 
 	// Calculate the u,v,w unit basis vectors for the camera coordinate frame.
@@ -82,9 +85,14 @@ camera_initialize :: proc(cam: ^Camera) {
 
 	// Calculate the location of the upper left pixel.
 	// corner = center + (go left) + (go up)
-	viewport_upper_left := cam.center - (focal_length * cam.w) - viewport_u / 2 - viewport_v / 2
+	viewport_upper_left := cam.center - (cam.focus_dist * cam.w) - viewport_u / 2 - viewport_v / 2
 	// viewport_upper_left is the top left corner of the first pixel, we need to nudge our position to the middle of the pixel
 	cam.pixel00_loc = viewport_upper_left + 0.5 * (cam.pixel_delta_u + cam.pixel_delta_v)
+
+	// Calculate the camera defocus disk basis vectors.
+	defocus_radius := cam.focus_dist * math.tan(math.to_radians(cam.defocus_angle / 2))
+	cam.defocus_disk_u = cam.u * defocus_radius
+	cam.defocus_disk_v = cam.v * defocus_radius
 }
 
 // Construct a camera ray originating from the origin and directed at randomly sampled
@@ -96,8 +104,14 @@ camera_get_ray :: proc(cam: Camera, w, h: i32) -> Ray {
 		((f64(w) + offset.x) * cam.pixel_delta_u) +
 		((f64(h) + offset.y) * cam.pixel_delta_v)
 
-	ray_origin := cam.center
+	ray_origin := (cam.defocus_angle <= 0) ? cam.center : camera_defocus_disk_sample(cam)
 	ray_direction := pixel_sample - ray_origin
 
 	return Ray{origin = ray_origin, direction = ray_direction}
+}
+
+
+camera_defocus_disk_sample :: proc(cam: Camera) -> Vec3 {
+	p := vec3_random_in_unit_disk()
+	return cam.center + (p.x * cam.defocus_disk_u) + (p.y * cam.defocus_disk_v)
 }

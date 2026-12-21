@@ -57,10 +57,21 @@ vec3_refract :: proc(uv, n: Vec3, etai_over_etat: f64) -> Vec3 {
 	return r_out_perp + r_our_parallel
 }
 
+vec3_random_in_unit_disk :: proc() -> Vec3 {
+	for {
+		p := Vec3{random_f64_range(-1, 1), random_f64_range(-1, 1), 0}
+		if linalg.length2(p) < 1 {
+			return p
+		}
+	}
+}
+
+// random double
 random_f64 :: proc() -> f64 {
 	return rand.float64()
 }
 
+// random double within the given range
 random_f64_range :: proc(min, max: f64) -> f64 {
 	return min + (max - min) * rand.float64()
 }
