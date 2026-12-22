@@ -6,6 +6,7 @@ AABB :: struct {
 }
 
 AABB_EMPTY :: AABB{INTERVAL_EMPTY, INTERVAL_EMPTY, INTERVAL_EMPTY}
+AABB_UNIVERSE :: AABB{INTERVAL_UNIVERSE, INTERVAL_UNIVERSE, INTERVAL_UNIVERSE}
 
 aabb_make :: proc {
 	aabb_from_points,
@@ -15,6 +16,18 @@ aabb_make :: proc {
 
 aabb_empty :: proc() -> AABB {
 	return AABB_EMPTY
+}
+
+// Returns the index of the longest axis of the bounding box.
+aabb_longest_axis :: proc(box: AABB) -> int {
+	x_size := interval_size(box.x)
+	y_size := interval_size(box.y)
+	z_size := interval_size(box.z)
+
+	if x_size > y_size {
+		return 0 if x_size > z_size else 2
+	}
+	return 1 if y_size > z_size else 2
 }
 
 aabb_from_points :: proc(a, b: Point3) -> AABB {

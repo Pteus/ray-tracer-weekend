@@ -18,7 +18,13 @@ BVH_Node :: struct {
 }
 
 bvh_node_make :: proc(objects: []HittableObject) -> ^BVH_Node {
-	axis := rand.int_max(3)
+	bbox := aabb_empty()
+
+	for o in objects {
+		bbox = aabb_make(bbox, object_bbox(o))
+	}
+
+	axis := aabb_longest_axis(bbox)
 
 	comparator: proc(a, b: HittableObject) -> bool
 	switch axis {
@@ -46,7 +52,7 @@ bvh_node_make :: proc(objects: []HittableObject) -> ^BVH_Node {
 		node.right = bvh_node_make(objects[mid:])
 	}
 
-	node.bbox = aabb_make(object_bbox(node.left), object_bbox(node.right))
+	node.bbox = bbox
 
 	return node
 }

@@ -22,11 +22,11 @@ $(OUTDIR):
 
 # Build release, then render to generated/image.ppm
 run: release | $(OUTDIR)
-	./$(NAME) > $(IMAGE)
+	time ./$(NAME) > $(IMAGE)
 
 # Build debug, then render (slow, use small settings)
 run-debug: debug | $(OUTDIR)
-	./$(NAME) > $(IMAGE)
+	time ./$(NAME) > $(IMAGE)
 
 clean:
 	rm -rf $(NAME) $(OUTDIR)
