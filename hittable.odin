@@ -9,6 +9,7 @@ HitRecord :: struct {
 	mat:        Material, // material of the object that was hit, used to scatter the ray
 	t:          f64, // distance along the ray to the hit: p = origin + t * dir
 	front_face: bool, // true if the ray hit from outside, false if it hit from inside
+	u, v:       f64, // surface coordinates of the ray-object hit point
 }
 // Sets the hit record normal vector.
 // NOTE: outward_normal is assumed to have unit length.

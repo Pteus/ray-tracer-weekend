@@ -1,7 +1,20 @@
 package main
 
 Lambertian :: struct {
-	albedo: Color,
+	texture: Texture,
+}
+
+lambertian_make :: proc {
+	lambertian_from_color,
+	lambertian_from_texture,
+}
+
+lambertian_from_color :: proc(c: Color) -> Lambertian {
+	return Lambertian{texture = Solid_Color{albedo = c}}
+}
+
+lambertian_from_texture :: proc(t: Texture) -> Lambertian {
+	return Lambertian{texture = t}
 }
 
 lambertian_scatter :: proc(
@@ -25,6 +38,6 @@ lambertian_scatter :: proc(
 		direction = scatter_direction,
 		time      = r.time,
 	}
-	attenuation = l.albedo
+	attenuation = texture_value(l.texture, rec.u, rec.v, rec.p)
 	return attenuation, scattered, true
 }
