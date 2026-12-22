@@ -22,6 +22,7 @@ set_face_normal :: proc(rec: ^HitRecord, r: Ray, outward_normal: Vec3) {
 // Add new shapes here (and a case in hit_object below).
 HittableObject :: union {
 	Sphere,
+	^BVH_Node,
 }
 
 // Replaces the virtual `hit` call.
@@ -29,6 +30,8 @@ object_hit :: proc(obj: HittableObject, r: Ray, ray_t: Interval) -> (HitRecord, 
 	switch o in obj {
 	case Sphere:
 		return sphere_hit(o, r, ray_t)
+	case ^BVH_Node:
+		return bvh_node_hit(o, r, ray_t)
 	}
 
 	return {}, false
@@ -58,6 +61,8 @@ world_hit :: proc(
 object_bbox :: proc(obj: HittableObject) -> AABB {
 	switch o in obj {
 	case Sphere:
+		return o.bbox
+	case ^BVH_Node:
 		return o.bbox
 	}
 

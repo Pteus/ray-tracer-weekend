@@ -61,6 +61,9 @@ main :: proc() {
 	}
 	append(&world, sphere_make(Point3{4, 1, 0}, 1.0, material3))
 
+	root := bvh_node_make(world[:])
+	scene := []HittableObject{root}
+
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
@@ -74,5 +77,5 @@ main :: proc() {
 		focus_dist        = 10.0,
 	}
 
-	camera_render(&cam, world[:])
+	camera_render(&cam, scene)
 }
