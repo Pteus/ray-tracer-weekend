@@ -1,9 +1,19 @@
 package main
 
+import "core:flags"
 import "core:fmt"
 import "core:mem"
 import "core:mem/virtual"
+import "core:os"
 
+Scene :: enum {
+	bouncing_spheres,
+	checkered_spheres,
+}
+
+Options :: struct {
+	scene: Scene `args:"pos=0" usage:"Scene to render."`,
+}
 
 main :: proc() {
 	when ODIN_DEBUG {
@@ -55,13 +65,16 @@ main :: proc() {
 	defer virtual.arena_destroy(&scene_arena)
 	scene_allocator := virtual.arena_allocator(&scene_arena)
 
-	// TODO: add cli argument to pick the scene to render
-	scene := 2
+	opts := Options {
+		scene = .bouncing_spheres,
+	}
+	flags.parse_or_exit(&opts, os.args)
+
+	scene := opts.scene
 	switch scene {
-	case 1:
+	case .bouncing_spheres:
 		bouncing_spheres(scene_allocator)
-	case 2:
+	case .checkered_spheres:
 		checkered_spheres(scene_allocator)
 	}
-
 }
