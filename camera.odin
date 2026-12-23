@@ -59,6 +59,14 @@ camera_render :: proc(cam: ^Camera, world: []HittableObject) {
 
 @(private = "file")
 camera_initialize :: proc(cam: ^Camera) {
+	// defaults
+	if cam.focus_dist == 0 {cam.focus_dist = 10}
+	if cam.aspect_ratio == 0 {cam.aspect_ratio = 1.0}
+	if cam.image_width == 0 {cam.image_width = 100}
+	if cam.samples_per_pixel == 0 {cam.samples_per_pixel = 100}
+	if cam.max_depth == 0 {cam.max_depth = 10}
+	if cam.vfov == 0 {cam.vfov = 90}
+
 	cam.image_height = int(f64(cam.image_width) / cam.aspect_ratio)
 	cam.image_height = (cam.image_height < 1) ? 1 : cam.image_height
 	cam.pixel_samples_scale = f64(1.0) / f64(cam.samples_per_pixel)

@@ -1,6 +1,7 @@
 package main
-import "base:runtime"
+
 import "core:math"
+import "core:mem"
 
 Texture :: union {
 	Solid_Color,
@@ -52,7 +53,7 @@ checker_texture_make :: proc {
 checker_texture_from_textures :: proc(
 	scale: f64,
 	even, odd: Texture,
-	allocator: runtime.Allocator,
+	allocator: mem.Allocator,
 ) -> ^Checker_Texture {
 	c := new(Checker_Texture, allocator)
 	c.inv_scale = 1.0 / scale
@@ -64,7 +65,7 @@ checker_texture_from_textures :: proc(
 checker_texture_from_colors :: proc(
 	scale: f64,
 	c1, c2: Color,
-	allocator: runtime.Allocator,
+	allocator: mem.Allocator,
 ) -> ^Checker_Texture {
 	return checker_texture_from_textures(
 		scale,
