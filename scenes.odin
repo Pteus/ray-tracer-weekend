@@ -1,5 +1,6 @@
 package main
 
+import "core:fmt"
 import "core:math/linalg"
 import "core:mem"
 
@@ -106,6 +107,37 @@ checkered_spheres :: proc(scene_allocator: mem.Allocator) {
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {13, 2, 3},
+		look_at           = {0, 0, 0},
+		v_up              = {0, 1, 0},
+		defocus_angle     = 0,
+		focus_dist        = 10.0,
+	}
+
+	camera_render(&cam, world[:])
+}
+
+earth :: proc(scene_allocator: mem.Allocator) {
+	world: [dynamic]HittableObject
+	defer delete(world)
+
+	earth_texture, ok := rtw_image_load("assets/earthmap.jpg", scene_allocator)
+	if !ok {
+		fmt.eprintfln("ERROR: could not load 'assets/earthmap.jpg' (run from the project root)")
+		return
+	}
+
+	earth_surface := lambertian_make(earth_texture)
+	globe := sphere_make(Point3{0, 0, 0}, 2, earth_surface)
+
+	append(&world, globe)
+
+	cam := Camera {
+		aspect_ratio      = 16.0 / 9.0,
+		image_width       = 400,
+		samples_per_pixel = 10,
+		max_depth         = 50,
+		vfov              = 20,
+		look_from         = {0, 0, 12},
 		look_at           = {0, 0, 0},
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,

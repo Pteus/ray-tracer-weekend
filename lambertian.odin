@@ -6,15 +6,15 @@ Lambertian :: struct {
 
 lambertian_make :: proc {
 	lambertian_from_color,
-	lambertian_from_texture,
+	lambertian_from_image,
 }
 
 lambertian_from_color :: proc(c: Color) -> Lambertian {
 	return Lambertian{texture = Solid_Color{albedo = c}}
 }
 
-lambertian_from_texture :: proc(t: Texture) -> Lambertian {
-	return Lambertian{texture = t}
+lambertian_from_image :: proc(img: RTW_Image) -> Lambertian {
+	return Lambertian{texture = Image_Texture{image = img}}
 }
 
 lambertian_scatter :: proc(

@@ -1,11 +1,13 @@
 package main
 
+import "core:fmt"
 import "core:math"
 import "core:mem"
 
 Texture :: union {
 	Solid_Color,
 	^Checker_Texture,
+	Image_Texture,
 }
 
 texture_value :: proc(tex: Texture, u, v: f64, p: Point3) -> Color {
@@ -14,6 +16,8 @@ texture_value :: proc(tex: Texture, u, v: f64, p: Point3) -> Color {
 		return t.albedo
 	case ^Checker_Texture:
 		return checker_texture_value(t, u, v, p)
+	case Image_Texture:
+		return image_texture_value(t, u, v, p)
 	}
 
 	return Color{0, 0, 0}
@@ -83,4 +87,27 @@ checker_texture_value :: proc(c: ^Checker_Texture, u, v: f64, p: Point3) -> Colo
 	is_even := (x + y + z) % 2 == 0
 
 	return texture_value(c.even if is_even else c.odd, u, v, p)
+}
+
+
+Image_Texture :: struct {
+	image: RTW_Image,
+}
+
+image_texture_value :: proc(img_tex: Image_Texture, u, v: f64, p: Point3) -> Color {
+	// If we have no texture data, then return solid cyan as a debugging aid.
+	if img_tex.image.width <= 0 {
+		return Color{0, 1, 1}
+	}
+
+	// Clamp input texture coordinates to [0,1] x [1,0]
+	u_clamped := math.clamp(u, 0, 1)
+	v_clamped := 1.0 - math.clamp(v, 0, 1) // Flip V to image coordinates
+
+	i := int(u_clamped * f64(img_tex.image.width))
+	j := int(v_clamped * f64(img_tex.image.height))
+	pixel := rtw_image_pixel_data(img_tex.image, i, j)
+
+	color_scale := 1.0 / 255.0
+	return color_scale * Color{f64(pixel.x), f64(pixel.y), f64(pixel.z)}
 }

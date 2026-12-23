@@ -9,6 +9,7 @@ import "core:os"
 Scene :: enum {
 	bouncing_spheres,
 	checkered_spheres,
+	earth,
 }
 
 Options :: struct {
@@ -76,5 +77,7 @@ main :: proc() {
 		bouncing_spheres(scene_allocator)
 	case .checkered_spheres:
 		checkered_spheres(scene_allocator)
+	case .earth:
+		earth(scene_allocator)
 	}
 }

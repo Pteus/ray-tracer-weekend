@@ -1,6 +1,6 @@
 package main
 
-Material :: union #no_nil {
+Material :: union {
 	Lambertian,
 	Metal,
 	Dielectric,
@@ -20,10 +20,8 @@ material_scatter :: proc(
 	switch m in mat {
 	case Lambertian:
 		return lambertian_scatter(m, r_in, rec)
-
 	case Metal:
 		return metal_scatter(m, r_in, rec)
-
 	case Dielectric:
 		return dielectric_scatter(m, r_in, rec)
 	}
