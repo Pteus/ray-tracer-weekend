@@ -71,8 +71,32 @@ sphere_hit :: proc(s: Sphere, r: Ray, ray_t: Interval) -> (rec: HitRecord, ok: b
 	rec.p = ray_at(r, rec.t)
 	outward_normal := (rec.p - current_center) / s.radius
 	set_face_normal(&rec, r, outward_normal)
+	rec.u, rec.v = sphere_get_uv(s, outward_normal)
 	rec.mat = s.mat
 
 	return rec, true
 
+}
+
+// Maps a point on a unit sphere to texture coordinates (u, v).
+//
+// Inputs:
+// - p: a given point on the sphere of radius one, centered at the origin
+//
+// Returns:
+// - u: value in [0,1], the angle around the Y axis, starting from X=-1
+// - v: value in [0,1], the angle from Y=-1 to Y=+1
+//
+// Example:
+//
+//	<1 0 0> yields <0.50 0.50>      <-1  0  0> yields <0.00 0.50>
+//	<0 1 0> yields <0.50 1.00>      < 0 -1  0> yields <0.50 0.00>
+//	<0 0 1> yields <0.25 0.50>      < 0  0 -1> yields <0.75 0.50>
+sphere_get_uv :: proc(s: Sphere, p: Point3) -> (u, v: f64) {
+	theta := math.acos(-p.y)
+	phi := math.atan2(-p.z, p.x) + math.PI
+
+	u = phi / (2 * math.PI)
+	v = theta / math.PI
+	return
 }
