@@ -1,8 +1,52 @@
 package main
 
+import "core:fmt"
 import "core:math/linalg"
+import "core:mem"
 
 main :: proc() {
+	when ODIN_DEBUG {
+		track: mem.Tracking_Allocator
+		mem.tracking_allocator_init(&track, context.allocator)
+		context.allocator = mem.tracking_allocator(&track)
+		fmt.eprintln("tracking allocator active (debug build)")
+
+		defer {
+			// Details first, so the summary at the bottom is the last thing printed.
+			leaked_bytes := 0
+			for _, entry in track.allocation_map {
+				leaked_bytes += entry.size
+				fmt.eprintfln("- leaked %v bytes @ %v", entry.size, entry.location)
+			}
+
+			for entry in track.bad_free_array {
+				fmt.eprintfln("- bad free %p @ %v", entry.memory, entry.location)
+			}
+
+			// Summary
+			fmt.eprintln("=== tracking allocator summary ===")
+			fmt.eprintfln(
+				"peak memory: %.2f MiB",
+				f64(track.peak_memory_allocated) / (1024 * 1024),
+			)
+			if len(track.allocation_map) > 0 {
+				fmt.eprintfln(
+					"LEAKED: %v allocations, %v bytes (%.2f KiB)",
+					len(track.allocation_map),
+					leaked_bytes,
+					f64(leaked_bytes) / 1024,
+				)
+			} else {
+				fmt.eprintln("no leaks")
+			}
+			if len(track.bad_free_array) > 0 {
+				fmt.eprintfln("BAD FREES: %v", len(track.bad_free_array))
+			}
+
+			mem.tracking_allocator_destroy(&track)
+		}
+	}
+
 	world: [dynamic]HittableObject
 	defer delete(world)
 
