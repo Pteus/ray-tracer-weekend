@@ -1,5 +1,6 @@
 package main
 
+import "core:math"
 import "core:math/rand"
 
 POINT_COUNT :: 256
@@ -24,12 +25,38 @@ perlin_make :: proc() -> Perlin {
 }
 
 perlin_noise :: proc(pn: Perlin, p: Point3) -> f64 {
-	i := int(4 * p.x) & 255
-	j := int(4 * p.y) & 255
-	k := int(4 * p.z) & 255
+	u := p.x - math.floor(p.x)
+	v := p.y - math.floor(p.y)
+	w := p.z - math.floor(p.z)
 
-	// ~ is Odin xor
-	return pn.randfloat[pn.perm_x[i] ~ pn.perm_y[j] ~ pn.perm_z[k]]
+	u = u * u * (3 - 2 * u)
+	v = v * v * (3 - 2 * v)
+	w = w * w * (3 - 2 * w)
+
+	i := int(math.floor(p.x))
+	j := int(math.floor(p.y))
+	k := int(math.floor(p.z))
+
+	c: [2][2][2]f64
+
+	for di in 0 ..< 2 {
+		for dj in 0 ..< 2 {
+			for dk in 0 ..< 2 {
+				c[di][dj][dk] =
+					pn.randfloat[pn.perm_x[(i + di) & 255] ~ pn.perm_y[(j + dj) & 255] ~ pn.perm_z[(k + dk) & 255]]
+			}
+		}
+	}
+
+	// // ~ is Odin xor
+	// 	return pn.randfloat[pn.perm_x[i] ~ pn.perm_y[j] ~ pn.perm_z[k]]
+	return trilinear_interp(c, u, v, w)
+}
+
+
+// Random int in [min, max], both ends included.
+random_int_range :: proc(min, max: int) -> int {
+	return min + rand.int_max(max - min + 1)
 }
 
 @(private = "file")
@@ -51,7 +78,23 @@ permute :: proc(p: []int) {
 }
 
 
-// Random int in [min, max], both ends included.
-random_int_range :: proc(min, max: int) -> int {
-	return min + rand.int_max(max - min + 1)
+@(private = "file")
+trilinear_interp :: proc(c: [2][2][2]f64, u, v, w: f64) -> f64 {
+	accum := 0.0
+	for i in 0 ..< 2 {
+		fi := f64(i)
+		for j in 0 ..< 2 {
+			fj := f64(j)
+			for k in 0 ..< 2 {
+				fk := f64(k)
+				accum +=
+					(fi * u + (1 - fi) * (1 - u)) *
+					(fj * v + (1 - fj) * (1 - v)) *
+					(fk * w + (1 - fk) * (1 - w)) *
+					c[i][j][k]
+			}
+		}
+	}
+
+	return accum
 }

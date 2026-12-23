@@ -118,8 +118,9 @@ image_texture_value :: proc(img_tex: Image_Texture, u, v: f64, p: Point3) -> Col
 
 Noise_Texture :: struct {
 	noise: Perlin,
+	scale: f64,
 }
 
 noise_texture_value :: proc(nt: Noise_Texture, u, v: f64, p: Point3) -> Color {
-	return Color{1, 1, 1} * perlin_noise(nt.noise, p)
+	return Color{1, 1, 1} * perlin_noise(nt.noise, nt.scale * p)
 }

@@ -154,6 +154,7 @@ perlin_spheres :: proc(scene_allocator: mem.Allocator) {
 
 	perlin_texture := Noise_Texture {
 		noise = perlin_make(),
+		scale = 4,
 	}
 	append(&world, sphere_make(Point3{0, -1000, 0}, 1000, lambertian_make(perlin_texture)))
 	append(&world, sphere_make(Point3{0, 2, 0}, 2, lambertian_make(perlin_texture)))
