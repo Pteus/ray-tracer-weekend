@@ -1,4 +1,5 @@
 package main
+import "base:runtime"
 import "core:math"
 
 Texture :: union {
@@ -48,19 +49,28 @@ checker_texture_make :: proc {
 	checker_texture_from_textures,
 }
 
-checker_texture_from_textures :: proc(scale: f64, even, odd: Texture) -> ^Checker_Texture {
-	c := new(Checker_Texture)
+checker_texture_from_textures :: proc(
+	scale: f64,
+	even, odd: Texture,
+	allocator: runtime.Allocator,
+) -> ^Checker_Texture {
+	c := new(Checker_Texture, allocator)
 	c.inv_scale = 1.0 / scale
 	c.even = even
 	c.odd = odd
 	return c
 }
 
-checker_texture_from_colors :: proc(scale: f64, c1, c2: Color) -> ^Checker_Texture {
+checker_texture_from_colors :: proc(
+	scale: f64,
+	c1, c2: Color,
+	allocator: runtime.Allocator,
+) -> ^Checker_Texture {
 	return checker_texture_from_textures(
 		scale,
 		solid_color_from_color(c1),
 		solid_color_from_color(c2),
+		allocator,
 	)
 }
 

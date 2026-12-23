@@ -1,4 +1,5 @@
 package main
+import "base:runtime"
 import "core:math/rand"
 import "core:slice"
 
@@ -17,7 +18,7 @@ BVH_Node :: struct {
 	bbox:        AABB, // box around both children, tested before descending
 }
 
-bvh_node_make :: proc(objects: []HittableObject) -> ^BVH_Node {
+bvh_node_make :: proc(objects: []HittableObject, allocator: runtime.Allocator) -> ^BVH_Node {
 	bbox := aabb_empty()
 
 	for o in objects {
@@ -36,7 +37,7 @@ bvh_node_make :: proc(objects: []HittableObject) -> ^BVH_Node {
 		comparator = box_z_compare
 	}
 
-	node := new(BVH_Node)
+	node := new(BVH_Node, allocator)
 
 	switch len(objects) {
 	case 1:
@@ -48,8 +49,8 @@ bvh_node_make :: proc(objects: []HittableObject) -> ^BVH_Node {
 	case:
 		slice.sort_by(objects, comparator)
 		mid := len(objects) / 2
-		node.left = bvh_node_make(objects[:mid])
-		node.right = bvh_node_make(objects[mid:])
+		node.left = bvh_node_make(objects[:mid], allocator)
+		node.right = bvh_node_make(objects[mid:], allocator)
 	}
 
 	node.bbox = bbox

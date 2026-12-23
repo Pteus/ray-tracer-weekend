@@ -3,6 +3,7 @@ package main
 import "core:fmt"
 import "core:math/linalg"
 import "core:mem"
+import "core:mem/virtual"
 
 main :: proc() {
 	when ODIN_DEBUG {
@@ -47,11 +48,25 @@ main :: proc() {
 		}
 	}
 
+
+	scene_arena: virtual.Arena
+	if err := virtual.arena_init_growing(&scene_arena); err != nil {
+		panic("could not create the scene arena")
+	}
+	defer virtual.arena_destroy(&scene_arena)
+	scene_allocator := virtual.arena_allocator(&scene_arena)
+
+
 	world: [dynamic]HittableObject
 	defer delete(world)
 
 	ground_material := Lambertian {
-		texture = checker_texture_make(0.32, Color{0.2, 0.3, 0.1}, Color{0.9, 0.9, 0.9}),
+		texture = checker_texture_make(
+			0.32,
+			Color{0.2, 0.3, 0.1},
+			Color{0.9, 0.9, 0.9},
+			scene_allocator,
+		),
 	}
 	append(&world, sphere_make(Point3{0, -1000, 0}, 1000, ground_material))
 
@@ -101,7 +116,7 @@ main :: proc() {
 	}
 	append(&world, sphere_make(Point3{4, 1, 0}, 1.0, material3))
 
-	root := bvh_node_make(world[:])
+	root := bvh_node_make(world[:], scene_allocator)
 	scene := []HittableObject{root}
 
 	cam := Camera {
