@@ -10,6 +10,7 @@ Scene :: enum {
 	bouncing_spheres,
 	checkered_spheres,
 	earth,
+	perlin_spheres,
 }
 
 Options :: struct {
@@ -79,5 +80,7 @@ main :: proc() {
 		checkered_spheres(scene_allocator)
 	case .earth:
 		earth(scene_allocator)
+	case .perlin_spheres:
+		perlin_spheres(scene_allocator)
 	}
 }

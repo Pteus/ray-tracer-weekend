@@ -1,6 +1,6 @@
 package main
 
-import "core:fmt"
+
 import "core:math"
 import "core:mem"
 
@@ -8,6 +8,7 @@ Texture :: union {
 	Solid_Color,
 	^Checker_Texture,
 	Image_Texture,
+	Noise_Texture,
 }
 
 texture_value :: proc(tex: Texture, u, v: f64, p: Point3) -> Color {
@@ -18,6 +19,8 @@ texture_value :: proc(tex: Texture, u, v: f64, p: Point3) -> Color {
 		return checker_texture_value(t, u, v, p)
 	case Image_Texture:
 		return image_texture_value(t, u, v, p)
+	case Noise_Texture:
+		return noise_texture_value(t, u, v, p)
 	}
 
 	return Color{0, 0, 0}
@@ -110,4 +113,13 @@ image_texture_value :: proc(img_tex: Image_Texture, u, v: f64, p: Point3) -> Col
 
 	color_scale := 1.0 / 255.0
 	return color_scale * Color{f64(pixel.x), f64(pixel.y), f64(pixel.z)}
+}
+
+
+Noise_Texture :: struct {
+	noise: Perlin,
+}
+
+noise_texture_value :: proc(nt: Noise_Texture, u, v: f64, p: Point3) -> Color {
+	return Color{1, 1, 1} * perlin_noise(nt.noise, p)
 }
