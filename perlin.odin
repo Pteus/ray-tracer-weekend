@@ -51,6 +51,20 @@ perlin_noise :: proc(pn: Perlin, p: Point3) -> f64 {
 }
 
 
+perlin_turbulence :: proc(pn: Perlin, p: Point3, depth: int) -> f64 {
+	accum := 0.0
+	temp_p := p
+	weight := 1.0
+
+	for i in 0 ..< depth {
+		accum += weight * perlin_noise(pn, temp_p)
+		weight *= 0.5
+		temp_p *= 2
+	}
+
+	return math.abs(accum)
+}
+
 // Random int in [min, max], both ends included.
 random_int_range :: proc(min, max: int) -> int {
 	return min + rand.int_max(max - min + 1)
@@ -94,28 +108,6 @@ perlin_interp :: proc(c: [2][2][2]Vec3, u, v, w: f64) -> f64 {
 					(fj * vv + (1 - fj) * (1 - vv)) *
 					(fk * ww + (1 - fk) * (1 - ww)) *
 					linalg.dot(c[i][j][k], weight_v)
-			}
-		}
-	}
-
-	return accum
-}
-
-
-@(private = "file")
-trilinear_interp :: proc(c: [2][2][2]f64, u, v, w: f64) -> f64 {
-	accum := 0.0
-	for i in 0 ..< 2 {
-		fi := f64(i)
-		for j in 0 ..< 2 {
-			fj := f64(j)
-			for k in 0 ..< 2 {
-				fk := f64(k)
-				accum +=
-					(fi * u + (1 - fi) * (1 - u)) *
-					(fj * v + (1 - fj) * (1 - v)) *
-					(fk * w + (1 - fk) * (1 - w)) *
-					c[i][j][k]
 			}
 		}
 	}

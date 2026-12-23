@@ -122,5 +122,5 @@ Noise_Texture :: struct {
 }
 
 noise_texture_value :: proc(nt: Noise_Texture, u, v: f64, p: Point3) -> Color {
-	return Color{1, 1, 1} * 0.5 * (1.0 + perlin_noise(nt.noise, nt.scale * p))
+	return Color{1, 1, 1} * perlin_turbulence(nt.noise, p, 7)
 }
