@@ -6,13 +6,13 @@ import "core:math/rand"
 
 POINT_COUNT :: 256
 
-Perlin :: struct {
+Perlin_Noise :: struct {
 	randvec:                [POINT_COUNT]Vec3,
 	perm_x, perm_y, perm_z: [POINT_COUNT]int,
 }
 
-perlin_make :: proc() -> Perlin {
-	p: Perlin
+perlin_make :: proc() -> Perlin_Noise {
+	p: Perlin_Noise
 
 	for i in 0 ..< POINT_COUNT {
 		p.randvec[i] = linalg.normalize(vec3_random_range(-1, 1))
@@ -25,7 +25,7 @@ perlin_make :: proc() -> Perlin {
 	return p
 }
 
-perlin_noise :: proc(pn: Perlin, p: Point3) -> f64 {
+perlin_noise :: proc(pn: Perlin_Noise, p: Point3) -> f64 {
 	u := p.x - math.floor(p.x)
 	v := p.y - math.floor(p.y)
 	w := p.z - math.floor(p.z)
@@ -51,7 +51,7 @@ perlin_noise :: proc(pn: Perlin, p: Point3) -> f64 {
 }
 
 
-perlin_turbulence :: proc(pn: Perlin, p: Point3, depth: int) -> f64 {
+perlin_turbulence :: proc(pn: Perlin_Noise, p: Point3, depth: int) -> f64 {
 	accum := 0.0
 	temp_p := p
 	weight := 1.0
