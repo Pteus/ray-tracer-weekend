@@ -4,7 +4,7 @@ import "core:fmt"
 import "core:math/linalg"
 import "core:mem"
 
-bouncing_spheres :: proc(scene_allocator: mem.Allocator) {
+bouncing_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -70,7 +70,7 @@ bouncing_spheres :: proc(scene_allocator: mem.Allocator) {
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
-		samples_per_pixel = 10,
+		samples_per_pixel = samples_per_pixel,
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {13, 2, 3},
@@ -83,7 +83,7 @@ bouncing_spheres :: proc(scene_allocator: mem.Allocator) {
 	camera_render(&cam, scene)
 }
 
-checkered_spheres :: proc(scene_allocator: mem.Allocator) {
+checkered_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -103,7 +103,7 @@ checkered_spheres :: proc(scene_allocator: mem.Allocator) {
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
-		samples_per_pixel = 10,
+		samples_per_pixel = samples_per_pixel,
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {13, 2, 3},
@@ -116,7 +116,7 @@ checkered_spheres :: proc(scene_allocator: mem.Allocator) {
 	camera_render(&cam, world[:])
 }
 
-earth :: proc(scene_allocator: mem.Allocator) {
+earth :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -134,7 +134,7 @@ earth :: proc(scene_allocator: mem.Allocator) {
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
-		samples_per_pixel = 10,
+		samples_per_pixel = samples_per_pixel,
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {0, 0, 12},
@@ -148,7 +148,7 @@ earth :: proc(scene_allocator: mem.Allocator) {
 }
 
 
-perlin_spheres :: proc(scene_allocator: mem.Allocator) {
+perlin_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -162,7 +162,7 @@ perlin_spheres :: proc(scene_allocator: mem.Allocator) {
 	cam := Camera {
 		aspect_ratio      = 16.0 / 9.0,
 		image_width       = 400,
-		samples_per_pixel = 10,
+		samples_per_pixel = samples_per_pixel,
 		max_depth         = 50,
 		vfov              = 20,
 		look_from         = {13, 2, 3},

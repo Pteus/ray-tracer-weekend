@@ -14,7 +14,8 @@ Scene :: enum {
 }
 
 Options :: struct {
-	scene: Scene `args:"pos=0" usage:"Scene to render."`,
+	scene:   Scene `args:"pos=0" usage:"Scene to render."`,
+	samples: int `usage: "Samples per pixel (default: 100)`,
 }
 
 main :: proc() {
@@ -68,19 +69,27 @@ main :: proc() {
 	scene_allocator := virtual.arena_allocator(&scene_arena)
 
 	opts := Options {
-		scene = .bouncing_spheres,
+		scene   = .bouncing_spheres,
+		samples = 100,
 	}
 	flags.parse_or_exit(&opts, os.args)
+
+	if opts.samples < 1 {
+		fmt.eprintfln("ERROR: -samples must be at least 1 (got %v)", opts.samples)
+		return
+	}
+
+	fmt.eprintfln("Rendering scene '%v' at %v samples per pixel", opts.scene, opts.samples)
 
 	scene := opts.scene
 	switch scene {
 	case .bouncing_spheres:
-		bouncing_spheres(scene_allocator)
+		bouncing_spheres(scene_allocator, opts.samples)
 	case .checkered_spheres:
-		checkered_spheres(scene_allocator)
+		checkered_spheres(scene_allocator, opts.samples)
 	case .earth:
-		earth(scene_allocator)
+		earth(scene_allocator, opts.samples)
 	case .perlin_spheres:
-		perlin_spheres(scene_allocator)
+		perlin_spheres(scene_allocator, opts.samples)
 	}
 }

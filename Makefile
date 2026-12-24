@@ -1,8 +1,9 @@
-NAME   := raytracer
-FLAGS  := -out:$(NAME)
-OUTDIR := generated
-IMAGE  := $(OUTDIR)/image.ppm
-SCENE  ?= bouncing_spheres
+NAME     := raytracer
+FLAGS    := -out:$(NAME)
+OUTDIR   := generated
+IMAGE    := $(OUTDIR)/image.ppm
+SCENE    ?= bouncing_spheres
+SAMPLES  ?= 100
 
 .PHONY: all debug release run run-debug clean
 
@@ -23,11 +24,11 @@ $(OUTDIR):
 
 # Build release, then render to generated/image.ppm
 run: release | $(OUTDIR)
-	time ./$(NAME) $(SCENE) > $(IMAGE)
+	time ./$(NAME) $(SCENE) -samples:$(SAMPLES) > $(IMAGE)
 
 # Build debug, then render (slow)
 run-debug: debug | $(OUTDIR)
-	time ./$(NAME) $(SCENE) > $(IMAGE)
+	time ./$(NAME) $(SCENE) -samples:$(SAMPLES) > $(IMAGE)
 
 clean:
 	rm -rf $(NAME) $(OUTDIR)
