@@ -174,3 +174,37 @@ perlin_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 
 	camera_render(&cam, world[:])
 }
+
+
+quads :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
+	world: [dynamic]HittableObject
+	defer delete(world)
+
+	left_red := lambertian_make(Color{1.0, 0.2, 0.2})
+	back_green := lambertian_make(Color{0.2, 1.0, 0.2})
+	right_blue := lambertian_make(Color{0.2, 0.2, 1.0})
+	upper_orange := lambertian_make(Color{1.0, 0.5, 0.0})
+	lower_teal := lambertian_make(Color{0.2, 0.8, 0.8})
+
+	append(&world, quad_make(Point3{-3, -2, 5}, Vec3{0, 0, -4}, Vec3{0, 4, 0}, left_red))
+	append(&world, quad_make(Point3{-2, -2, 0}, Vec3{4, 0, 0}, Vec3{0, 4, 0}, back_green))
+	append(&world, quad_make(Point3{3, -2, 1}, Vec3{0, 0, 4}, Vec3{0, 4, 0}, right_blue))
+	append(&world, quad_make(Point3{-2, 3, 1}, Vec3{4, 0, 0}, Vec3{0, 0, 4}, upper_orange))
+	append(&world, quad_make(Point3{-2, -3, 5}, Vec3{4, 0, 0}, Vec3{0, 0, -4}, lower_teal))
+
+
+	cam := Camera {
+		aspect_ratio      = 1.0,
+		image_width       = 400,
+		samples_per_pixel = samples_per_pixel,
+		max_depth         = 50,
+		vfov              = 80,
+		look_from         = {0, 0, 9},
+		look_at           = {0, 0, 0},
+		v_up              = {0, 1, 0},
+		defocus_angle     = 0,
+		focus_dist        = 10.0,
+	}
+
+	camera_render(&cam, world[:])
+}
