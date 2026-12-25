@@ -14,7 +14,7 @@ Texture :: union {
 texture_value :: proc(tex: Texture, u, v: f64, p: Point3) -> Color {
 	switch t in tex {
 	case Solid_Color:
-		return t.albedo
+		return solid_color_texture_value(t, u, v, p)
 	case ^Checker_Texture:
 		return checker_texture_value(t, u, v, p)
 	case Image_Texture:
@@ -42,6 +42,10 @@ solid_color_from_rbg :: proc(r, g, b: f64) -> Solid_Color {
 
 solid_color_from_color :: proc(c: Color) -> Solid_Color {
 	return Solid_Color{albedo = c}
+}
+
+solid_color_texture_value :: proc(sc: Solid_Color, u, v: f64, p: Point3) -> Color {
+	return sc.albedo
 }
 
 
@@ -119,6 +123,10 @@ image_texture_value :: proc(img_tex: Image_Texture, u, v: f64, p: Point3) -> Col
 Noise_Texture :: struct {
 	noise: Perlin_Noise,
 	scale: f64,
+}
+
+noise_texture_make :: proc(scale: f64) -> Noise_Texture {
+	return Noise_Texture{noise = perlin_make(), scale = scale}
 }
 
 noise_texture_value :: proc(nt: Noise_Texture, u, v: f64, p: Point3) -> Color {

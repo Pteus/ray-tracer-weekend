@@ -1,6 +1,5 @@
 package main
 
-import "core:c"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -28,6 +27,7 @@ Camera :: struct {
 	focus_dist:          f64, // Distance from camera lookfrom point to plane of perfect focus
 	defocus_disk_u:      Vec3, // Defocus disk horizontal radius
 	defocus_disk_v:      Vec3, // Defocus disk vertical radius
+	background:          Color, // Scene background color
 }
 
 camera_render :: proc(cam: ^Camera, world: []HittableObject) {
@@ -46,7 +46,7 @@ camera_render :: proc(cam: ^Camera, world: []HittableObject) {
 			pixel_color := Color{0, 0, 0}
 			for _ in 0 ..< cam.samples_per_pixel {
 				r := camera_get_ray(cam^, w, h)
-				pixel_color += ray_color(r, cam.max_depth, world)
+				pixel_color += ray_color(cam^, cam.max_depth, r, world)
 			}
 			write_color(&sb, cam.pixel_samples_scale * pixel_color)
 
@@ -123,4 +123,27 @@ camera_get_ray :: proc(cam: Camera, w, h: int) -> Ray {
 camera_defocus_disk_sample :: proc(cam: Camera) -> Vec3 {
 	p := vec3_random_in_unit_disk()
 	return cam.center + (p.x * cam.defocus_disk_u) + (p.y * cam.defocus_disk_v)
+}
+
+ray_color :: proc(cam: Camera, depth: int, r: Ray, world: []HittableObject) -> Color {
+	// If we've exceeded the ray bounce limit, no more light is gathered.
+	if depth <= 0 {
+		return Color{0, 0, 0}
+	}
+
+	// If the ray hits nothing, return the background color.
+	rec, hit := world_hit(world, r, Interval{0.001, math.INF_F64})
+	if !hit {
+		return cam.background
+	}
+
+	color_from_emission := material_color_emitted(rec.mat, rec.u, rec.v, rec.p)
+	attenuation, scattered, ok := material_scatter(rec.mat, r, rec)
+	if !ok {
+		return color_from_emission
+	}
+
+	color_from_scatter := attenuation * ray_color(cam, depth - 1, scattered, world)
+
+	return color_from_emission + color_from_scatter
 }

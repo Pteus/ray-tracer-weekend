@@ -12,6 +12,7 @@ Scene :: enum {
 	earth,
 	perlin_spheres,
 	quads,
+	simple_light,
 }
 
 Options :: struct {
@@ -91,8 +92,10 @@ main :: proc() {
 	case .earth:
 		earth(scene_allocator, opts.samples)
 	case .perlin_spheres:
-		perlin_spheres(scene_allocator, opts.samples)
+		perlin_spheres(opts.samples)
 	case .quads:
-		quads(scene_allocator, opts.samples)
+		quads(opts.samples)
+	case .simple_light:
+		simple_light(opts.samples)
 	}
 }

@@ -75,7 +75,6 @@ sphere_hit :: proc(s: Sphere, r: Ray, ray_t: Interval) -> (rec: HitRecord, ok: b
 	rec.mat = s.mat
 
 	return rec, true
-
 }
 
 // Maps a point on a unit sphere to texture coordinates (u, v).

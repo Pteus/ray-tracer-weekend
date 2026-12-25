@@ -111,6 +111,7 @@ checkered_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,
 		focus_dist        = 10.0,
+		background        = {0.70, 0.80, 1.00},
 	}
 
 	camera_render(&cam, world[:])
@@ -142,20 +143,18 @@ earth :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,
 		focus_dist        = 10.0,
+		background        = {0.70, 0.80, 1.00},
 	}
 
 	camera_render(&cam, world[:])
 }
 
 
-perlin_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
+perlin_spheres :: proc(samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
-	perlin_texture := Noise_Texture {
-		noise = perlin_make(),
-		scale = 4,
-	}
+	perlin_texture := noise_texture_make(4)
 	append(&world, sphere_make(Point3{0, -1000, 0}, 1000, lambertian_make(perlin_texture)))
 	append(&world, sphere_make(Point3{0, 2, 0}, 2, lambertian_make(perlin_texture)))
 
@@ -170,13 +169,14 @@ perlin_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,
 		focus_dist        = 10.0,
+		background        = {0.70, 0.80, 1.00},
 	}
 
 	camera_render(&cam, world[:])
 }
 
 
-quads :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
+quads :: proc(samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -204,6 +204,37 @@ quads :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,
 		focus_dist        = 10.0,
+		background        = {0.70, 0.80, 1.00},
+	}
+
+	camera_render(&cam, world[:])
+}
+
+
+simple_light :: proc(samples_per_pixel: int) {
+	world: [dynamic]HittableObject
+	defer delete(world)
+
+	perlin_noise_texture := noise_texture_make(4)
+	append(&world, sphere_make(Point3{0, -1000, 0}, 1000, lambertian_make(perlin_noise_texture)))
+	append(&world, sphere_make(Point3{0, 2, 0}, 2, lambertian_make(perlin_noise_texture)))
+
+	diff_light := diffuse_light_make(Color{4, 4, 4})
+	append(&world, sphere_make(Point3{0, 7, 0}, 2, diff_light))
+	append(&world, quad_make(Point3{3, 1, -2}, Vec3{2, 0, 0}, Vec3{0, 2, 0}, diff_light))
+
+	cam := Camera {
+		aspect_ratio      = 16.0 / 9.0,
+		image_width       = 400,
+		samples_per_pixel = samples_per_pixel,
+		max_depth         = 50,
+		vfov              = 20,
+		look_from         = {26, 3, 9},
+		look_at           = {0, 2, 0},
+		v_up              = {0, 1, 0},
+		defocus_angle     = 0,
+		focus_dist        = 10.0,
+		background        = {0, 0, 0},
 	}
 
 	camera_render(&cam, world[:])
