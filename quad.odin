@@ -2,6 +2,7 @@ package main
 
 import "core:math"
 import "core:math/linalg"
+import "core:mem"
 
 Quad :: struct {
 	Q:      Point3,
@@ -56,6 +57,27 @@ quad_hit :: proc(q: Quad, r: Ray, ray_t: Interval) -> (rec: HitRecord, ok: bool)
 	set_face_normal(&rec, r, q.normal)
 
 	return rec, true
+}
+
+quad_box :: proc(a, b: Point3, mat: Material, allocator: mem.Allocator) -> []HittableObject {
+	// Returns the 3D box (six sides) that contains the two opposite vertices a & b.
+	sides := make([dynamic]HittableObject, allocator)
+
+	min := Point3{min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)}
+	max := Point3{max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)}
+
+	dx := Vec3{max.x - min.x, 0, 0}
+	dy := Vec3{0, max.y - min.y, 0}
+	dz := Vec3{0, 0, max.z - min.z}
+
+	append(&sides, quad_make({min.x, min.y, max.z}, dx, dy, mat)) // front
+	append(&sides, quad_make({max.x, min.y, max.z}, -dz, dy, mat)) // right
+	append(&sides, quad_make({max.x, min.y, min.z}, -dx, dy, mat)) // back
+	append(&sides, quad_make({min.x, min.y, min.z}, dz, dy, mat)) // left
+	append(&sides, quad_make({min.x, max.y, max.z}, dx, -dz, mat)) // top
+	append(&sides, quad_make({min.x, min.y, min.z}, dx, dz, mat)) // bottom
+
+	return sides[:]
 }
 
 // Compute the bounding box of all four vertices.

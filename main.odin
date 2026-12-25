@@ -93,12 +93,12 @@ main :: proc() {
 	case .earth:
 		earth(scene_allocator, opts.samples)
 	case .perlin_spheres:
-		perlin_spheres(opts.samples)
+		perlin_spheres(scene_allocator, opts.samples)
 	case .quads:
-		quads(opts.samples)
+		quads(scene_allocator, opts.samples)
 	case .simple_light:
-		simple_light(opts.samples)
+		simple_light(scene_allocator, opts.samples)
 	case .cornell_box:
-		cornell_box(opts.samples)
+		cornell_box(scene_allocator, opts.samples)
 	}
 }

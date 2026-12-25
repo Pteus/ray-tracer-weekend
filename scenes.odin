@@ -114,7 +114,10 @@ checkered_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int
 		background        = {0.70, 0.80, 1.00},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
 
 earth :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
@@ -146,10 +149,13 @@ earth :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 		background        = {0.70, 0.80, 1.00},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
 
-perlin_spheres :: proc(samples_per_pixel: int) {
+perlin_spheres :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -171,10 +177,13 @@ perlin_spheres :: proc(samples_per_pixel: int) {
 		background        = {0.70, 0.80, 1.00},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
 
-quads :: proc(samples_per_pixel: int) {
+quads :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -205,10 +214,13 @@ quads :: proc(samples_per_pixel: int) {
 		background        = {0.70, 0.80, 1.00},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
 
-simple_light :: proc(samples_per_pixel: int) {
+simple_light :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -234,10 +246,13 @@ simple_light :: proc(samples_per_pixel: int) {
 		background        = {0, 0, 0},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
 
-cornell_box :: proc(samples_per_pixel: int) {
+cornell_box :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
 
@@ -253,6 +268,11 @@ cornell_box :: proc(samples_per_pixel: int) {
 	append(&world, quad_make({555, 555, 555}, {-555, 0, 0}, {0, 0, -555}, white))
 	append(&world, quad_make({0, 0, 555}, {555, 0, 0}, {0, 555, -0}, white))
 
+	// append() expects individual HittableObject
+	// we can appends multiple using '..'' syntax (variadic syntax)
+	append(&world, ..quad_box({130, 0, 65}, {295, 165, 230}, white, scene_allocator))
+	append(&world, ..quad_box({265, 0, 295}, {430, 330, 460}, white, scene_allocator))
+
 	cam := Camera {
 		aspect_ratio      = 1.0,
 		image_width       = 600,
@@ -267,5 +287,8 @@ cornell_box :: proc(samples_per_pixel: int) {
 		background        = {0, 0, 0},
 	}
 
-	camera_render(&cam, world[:])
+	root := bvh_node_make(world[:], scene_allocator)
+	scene := []HittableObject{root}
+
+	camera_render(&cam, scene)
 }
