@@ -11,11 +11,16 @@ AABB_UNIVERSE :: AABB{INTERVAL_UNIVERSE, INTERVAL_UNIVERSE, INTERVAL_UNIVERSE}
 aabb_make :: proc {
 	aabb_from_points,
 	aabb_from_boxes,
+	aabb_from_intervals,
 	aabb_empty,
 }
 
 aabb_empty :: proc() -> AABB {
 	return AABB_EMPTY
+}
+
+aabb_from_intervals :: proc(x, y, z: Interval) -> AABB {
+	return aabb_pad_to_minimums(AABB{x, y, z})
 }
 
 // Returns the index of the longest axis of the bounding box.
@@ -33,11 +38,13 @@ aabb_longest_axis :: proc(box: AABB) -> int {
 aabb_from_points :: proc(a, b: Point3) -> AABB {
 	// Treat the two points a and b as extrema for the bounding box, so we don't require a
 	// particular minimum/maximum coordinate order.
-	return AABB {
+	box := AABB {
 		x = Interval{min(a.x, b.x), max(a.x, b.x)},
 		y = Interval{min(a.y, b.y), max(a.y, b.y)},
 		z = Interval{min(a.z, b.z), max(a.z, b.z)},
 	}
+
+	return aabb_from_intervals(box.x, box.y, box.z)
 }
 
 aabb_from_boxes :: proc(a, b: AABB) -> AABB {
@@ -83,4 +90,17 @@ aabb_hit :: proc(box: AABB, r: Ray, ray_t: Interval) -> bool {
 	}
 
 	return true
+}
+
+@(private = "file")
+// Adjust the AABB so that no side is narrower than some delta, padding if necessary.
+aabb_pad_to_minimums :: proc(box: AABB) -> AABB {
+	result := box
+	delta := 0.0001
+
+	if interval_size(result.x) < delta {result.x = interval_expand(result.x, delta)}
+	if interval_size(result.y) < delta {result.y = interval_expand(result.y, delta)}
+	if interval_size(result.z) < delta {result.z = interval_expand(result.z, delta)}
+
+	return result
 }

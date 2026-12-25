@@ -24,6 +24,7 @@ set_face_normal :: proc(rec: ^HitRecord, r: Ray, outward_normal: Vec3) {
 HittableObject :: union {
 	Sphere,
 	^BVH_Node,
+	Quad,
 }
 
 // Replaces the virtual `hit` call.
@@ -33,6 +34,8 @@ object_hit :: proc(obj: HittableObject, r: Ray, ray_t: Interval) -> (HitRecord, 
 		return sphere_hit(o, r, ray_t)
 	case ^BVH_Node:
 		return bvh_node_hit(o, r, ray_t)
+	case Quad:
+		return quad_hit(o, r, ray_t)
 	}
 
 	return {}, false
@@ -64,6 +67,8 @@ object_bbox :: proc(obj: HittableObject) -> AABB {
 	case Sphere:
 		return o.bbox
 	case ^BVH_Node:
+		return o.bbox
+	case Quad:
 		return o.bbox
 	}
 
