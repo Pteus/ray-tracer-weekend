@@ -149,7 +149,6 @@ earth :: proc(scene_allocator: mem.Allocator, samples_per_pixel: int) {
 	camera_render(&cam, world[:])
 }
 
-
 perlin_spheres :: proc(samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
@@ -174,7 +173,6 @@ perlin_spheres :: proc(samples_per_pixel: int) {
 
 	camera_render(&cam, world[:])
 }
-
 
 quads :: proc(samples_per_pixel: int) {
 	world: [dynamic]HittableObject
@@ -210,7 +208,6 @@ quads :: proc(samples_per_pixel: int) {
 	camera_render(&cam, world[:])
 }
 
-
 simple_light :: proc(samples_per_pixel: int) {
 	world: [dynamic]HittableObject
 	defer delete(world)
@@ -231,6 +228,39 @@ simple_light :: proc(samples_per_pixel: int) {
 		vfov              = 20,
 		look_from         = {26, 3, 9},
 		look_at           = {0, 2, 0},
+		v_up              = {0, 1, 0},
+		defocus_angle     = 0,
+		focus_dist        = 10.0,
+		background        = {0, 0, 0},
+	}
+
+	camera_render(&cam, world[:])
+}
+
+cornell_box :: proc(samples_per_pixel: int) {
+	world: [dynamic]HittableObject
+	defer delete(world)
+
+	red := lambertian_make(Color{0.65, 0.05, 0.05})
+	white := lambertian_make(Color{0.73, 0.73, 0.73})
+	green := lambertian_make(Color{0.12, 0.45, 0.15})
+	light := diffuse_light_make(Color{15, 15, 15})
+
+	append(&world, quad_make({555, 0, 0}, {0, 555, 0}, {0, 0, 555}, green))
+	append(&world, quad_make({0, 0, 0}, {0, 555, 0}, {0, 0, 555}, red))
+	append(&world, quad_make({343, 554, 332}, {-130, 0, 0}, {0, 0, -105}, light))
+	append(&world, quad_make({0, 0, 0}, {555, 0, 0}, {0, 0, 555}, white))
+	append(&world, quad_make({555, 555, 555}, {-555, 0, 0}, {0, 0, -555}, white))
+	append(&world, quad_make({0, 0, 555}, {555, 0, 0}, {0, 555, -0}, white))
+
+	cam := Camera {
+		aspect_ratio      = 1.0,
+		image_width       = 600,
+		samples_per_pixel = samples_per_pixel,
+		max_depth         = 50,
+		vfov              = 40,
+		look_from         = {278, 278, -800},
+		look_at           = {278, 278, 0},
 		v_up              = {0, 1, 0},
 		defocus_angle     = 0,
 		focus_dist        = 10.0,

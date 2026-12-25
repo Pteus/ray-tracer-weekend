@@ -13,6 +13,7 @@ Scene :: enum {
 	perlin_spheres,
 	quads,
 	simple_light,
+	cornell_box,
 }
 
 Options :: struct {
@@ -97,5 +98,7 @@ main :: proc() {
 		quads(opts.samples)
 	case .simple_light:
 		simple_light(opts.samples)
+	case .cornell_box:
+		cornell_box(opts.samples)
 	}
 }
